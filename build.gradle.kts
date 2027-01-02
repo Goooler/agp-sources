@@ -8,14 +8,17 @@ plugins {
 
 val agpGroupPrefix = "com.android.tools"
 
+// Match all directories that look like major version buckets, e.g. 8.x and 9.x.
+val majorVersionDirPattern = """^\d+\.x$""".toRegex()
+
 // Match all directories that look like version numbers, e.g. 8.11.1, 8.13.0-alpha02, and 8.13.0-rc02.
-val versionDirPattern = """
-  ^\d+\.\d+\.\d+(-(?:alpha|rc)\d+)?$
-""".trimIndent().toRegex()
+val versionDirPattern = """^\d+\.\d+\.\d+(-(?:alpha|rc)\d+)?$""".toRegex()
 
 val compileOnly = configurations.compileOnly
 
 rootDir.listFiles().orEmpty()
+  .filter { it.isDirectory && majorVersionDirPattern.matches(it.name) }
+  .flatMap { it.listFiles().orEmpty().toList() }
   .filter { it.isDirectory && versionDirPattern.matches(it.name) }
   .forEach { dir ->
     sourceSets.register(dir.name) {
@@ -64,7 +67,9 @@ listOf(
     group = "documentation"
     description = "Dumps AGP $version sources into the output directory"
 
-    outputDirectory = layout.projectDirectory.dir(version)
+    outputDirectory = version.substringBefore('.').let { majorVersion ->
+      layout.projectDirectory.dir("$majorVersion.x/$version")
+    }
     inputSources = configuration.incoming
       .artifactView {
         withVariantReselection()

@@ -23,8 +23,8 @@ runs:
       run: |
         git fetch --depth=1 origin "$HEAD_REF"
         git checkout -B "$HEAD_REF" FETCH_HEAD
-        rm -rf *-alpha* # Remove the last alpha version sources.
-        rm -rf *-rc* # Remove the last rc version sources.
+        rm -rf */*-alpha* # Remove the last alpha version sources.
+        rm -rf */*-rc* # Remove the last rc version sources.
         ./gradlew dumpAgpSources
         if [[ -n "$(git status --porcelain)" ]]; then
           echo "has_changes=true" >> "$GITHUB_OUTPUT"
