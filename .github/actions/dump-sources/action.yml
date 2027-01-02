@@ -21,8 +21,8 @@ runs:
       env:
         HEAD_REF: ${{ inputs.ref }}
       run: |
-        git fetch origin "$HEAD_REF"
-        git checkout -B "$HEAD_REF" "origin/$HEAD_REF"
+        git fetch --depth=1 origin "$HEAD_REF"
+        git checkout -B "$HEAD_REF" FETCH_HEAD
         rm -rf *-alpha* # Remove the last alpha version sources.
         rm -rf *-rc* # Remove the last rc version sources.
         ./gradlew dumpAgpSources
